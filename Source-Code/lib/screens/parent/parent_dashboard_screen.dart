@@ -8,6 +8,7 @@ import '../../providers/homework_provider.dart';
 import '../../providers/meeting_provider.dart';
 import '../../providers/messaging_provider.dart';
 import '../../providers/notice_provider.dart';
+import '../../providers/notification_provider.dart';
 import '../../providers/remark_provider.dart';
 import '../../providers/student_provider.dart';
 import '../../theme/app_theme.dart';
@@ -19,6 +20,7 @@ import '../homework/parent_homework_screen.dart';
 import '../meetings/meeting_requests_screen.dart';
 import '../messaging/conversations_screen.dart';
 import '../notices/notice_board_screen.dart';
+import '../notifications/notification_center_screen.dart';
 import '../remarks/progress_remarks_screen.dart';
 import '../search/global_search_screen.dart';
 import '../students/student_list_screen.dart';
@@ -34,6 +36,7 @@ class ParentDashboardScreen extends StatefulWidget {
     required this.remarkProvider,
     required this.messagingProvider,
     required this.meetingProvider,
+    required this.notificationProvider,
   });
 
   final AuthProvider authProvider;
@@ -44,6 +47,7 @@ class ParentDashboardScreen extends StatefulWidget {
   final RemarkProvider remarkProvider;
   final MessagingProvider messagingProvider;
   final MeetingProvider meetingProvider;
+  final NotificationProvider notificationProvider;
 
   @override
   State<ParentDashboardScreen> createState() => _ParentDashboardScreenState();
@@ -108,14 +112,27 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
             ),
             icon: const Icon(Icons.search_rounded),
           ),
-          IconButton(
-            tooltip: 'Notifications',
-            onPressed: _showNotificationsSheet,
-            icon: Badge(
-              isLabelVisible: _unreadNotifications > 0,
-              label: Text('$_unreadNotifications'),
-              child: const Icon(Icons.notifications_outlined),
-            ),
+          ListenableBuilder(
+            listenable: widget.notificationProvider,
+            builder: (context, _) {
+              final unread = widget.notificationProvider.unreadCountForUser(user);
+              return IconButton(
+                tooltip: 'Notifications',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => NotificationCenterScreen(
+                      currentUser: user,
+                      notificationProvider: widget.notificationProvider,
+                    ),
+                  ),
+                ),
+                icon: Badge(
+                  isLabelVisible: unread > 0,
+                  label: Text('$unread'),
+                  child: const Icon(Icons.notifications_outlined),
+                ),
+              );
+            },
           ),
           IconButton(
             tooltip: 'Account settings',
