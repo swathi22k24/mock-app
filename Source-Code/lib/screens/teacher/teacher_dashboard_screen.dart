@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/enums.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/homework_provider.dart';
+import '../../providers/notice_provider.dart';
 import '../../providers/student_provider.dart';
 import '../../providers/teacher_data_provider.dart';
 import '../../theme/app_theme.dart';
@@ -11,6 +12,7 @@ import '../../widgets/app_card.dart';
 import '../../widgets/status_badge.dart';
 import '../account/account_settings_screen.dart';
 import '../homework/homework_management_screen.dart';
+import '../notices/notice_board_screen.dart';
 import '../students/student_list_screen.dart';
 
 class TeacherDashboardScreen extends StatefulWidget {
@@ -19,11 +21,13 @@ class TeacherDashboardScreen extends StatefulWidget {
     required this.authProvider,
     required this.studentProvider,
     required this.homeworkProvider,
+    required this.noticeProvider,
   });
 
   final AuthProvider authProvider;
   final StudentProvider studentProvider;
   final HomeworkProvider homeworkProvider;
+  final NoticeProvider noticeProvider;
 
   @override
   State<TeacherDashboardScreen> createState() => _TeacherDashboardScreenState();
@@ -247,10 +251,18 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                     ),
                   ),
                   AppButton(
-                    label: 'Publish Notice',
+                    label: 'Notices',
                     icon: Icons.campaign_outlined,
                     variant: AppButtonVariant.secondary,
-                    onPressed: _showPublishNoticeDialog,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => NoticeBoardScreen(
+                          currentUser: user,
+                          noticeProvider: widget.noticeProvider,
+                          studentProvider: widget.studentProvider,
+                        ),
+                      ),
+                    ),
                   ),
                   AppButton(
                     label: 'Mark Attendance',

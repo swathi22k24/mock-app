@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/enums.dart';
 import 'providers/auth_provider.dart';
 import 'providers/homework_provider.dart';
+import 'providers/notice_provider.dart';
 import 'providers/student_provider.dart';
 import 'screens/auth/role_selection_screen.dart';
 import 'screens/parent/parent_dashboard_screen.dart';
@@ -20,12 +21,14 @@ class _RainWaterAppState extends State<RainWaterApp> {
   final AuthProvider _authProvider = AuthProvider();
   final StudentProvider _studentProvider = StudentProvider();
   final HomeworkProvider _homeworkProvider = HomeworkProvider();
+  final NoticeProvider _noticeProvider = NoticeProvider();
 
   @override
   void initState() {
     super.initState();
     _authProvider.restoreSession();
     _homeworkProvider.load();
+    _noticeProvider.load();
   }
 
   @override
@@ -54,11 +57,13 @@ class _RainWaterAppState extends State<RainWaterApp> {
                 authProvider: _authProvider,
                 studentProvider: _studentProvider,
                 homeworkProvider: _homeworkProvider,
+                noticeProvider: _noticeProvider,
               ),
             UserRole.parent => ParentDashboardScreen(
                 authProvider: _authProvider,
                 studentProvider: _studentProvider,
                 homeworkProvider: _homeworkProvider,
+                noticeProvider: _noticeProvider,
               ),
           };
         },
