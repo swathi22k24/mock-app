@@ -1,8 +1,15 @@
+import 'package:material_ui/material_ui.dart';
+
 class AppLanguage {
-  const AppLanguage({required this.code, required this.name});
+  const AppLanguage({
+    required this.code,
+    required this.name,
+    this.isRtl = false,
+  });
 
   final String code;
   final String name;
+  final bool isRtl;
 
   static const List<AppLanguage> supported = [
     AppLanguage(code: 'en', name: 'English'),
@@ -11,11 +18,18 @@ class AppLanguage {
     AppLanguage(code: 'te', name: 'Telugu'),
     AppLanguage(code: 'ml', name: 'Malayalam'),
     AppLanguage(code: 'kn', name: 'Kannada'),
+    AppLanguage(code: 'ar', name: 'Arabic', isRtl: true),
   ];
 
-  static String labelFor(String code) {
-    return supported
-        .firstWhere((l) => l.code == code, orElse: () => supported.first)
-        .name;
+  static AppLanguage byCode(String code) {
+    return supported.firstWhere(
+      (l) => l.code == code,
+      orElse: () => supported.first,
+    );
   }
+
+  static String labelFor(String code) => byCode(code).name;
+
+  static TextDirection directionFor(String code) =>
+      byCode(code).isRtl ? TextDirection.rtl : TextDirection.ltr;
 }

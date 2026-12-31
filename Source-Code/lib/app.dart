@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/enums.dart';
+import 'core/languages.dart';
 import 'providers/attendance_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/homework_provider.dart';
@@ -61,31 +62,36 @@ class _RainWaterAppState extends State<RainWaterApp> {
         listenable: _authProvider,
         builder: (context, _) {
           final user = _authProvider.currentUser;
-          if (user == null) {
-            return RoleSelectionScreen(authProvider: _authProvider);
-          }
-          return switch (user.role) {
-            UserRole.teacher => TeacherDashboardScreen(
-                authProvider: _authProvider,
-                studentProvider: _studentProvider,
-                homeworkProvider: _homeworkProvider,
-                noticeProvider: _noticeProvider,
-                attendanceProvider: _attendanceProvider,
-                remarkProvider: _remarkProvider,
-                messagingProvider: _messagingProvider,
-                meetingProvider: _meetingProvider,
-              ),
-            UserRole.parent => ParentDashboardScreen(
-                authProvider: _authProvider,
-                studentProvider: _studentProvider,
-                homeworkProvider: _homeworkProvider,
-                noticeProvider: _noticeProvider,
-                attendanceProvider: _attendanceProvider,
-                remarkProvider: _remarkProvider,
-                messagingProvider: _messagingProvider,
-                meetingProvider: _meetingProvider,
-              ),
-          };
+          final langCode = user?.preferredLanguage ?? 'en';
+          final child = user == null
+              ? RoleSelectionScreen(authProvider: _authProvider)
+              : switch (user.role) {
+                  UserRole.teacher => TeacherDashboardScreen(
+                      authProvider: _authProvider,
+                      studentProvider: _studentProvider,
+                      homeworkProvider: _homeworkProvider,
+                      noticeProvider: _noticeProvider,
+                      attendanceProvider: _attendanceProvider,
+                      remarkProvider: _remarkProvider,
+                      messagingProvider: _messagingProvider,
+                      meetingProvider: _meetingProvider,
+                    ),
+                  UserRole.parent => ParentDashboardScreen(
+                      authProvider: _authProvider,
+                      studentProvider: _studentProvider,
+                      homeworkProvider: _homeworkProvider,
+                      noticeProvider: _noticeProvider,
+                      attendanceProvider: _attendanceProvider,
+                      remarkProvider: _remarkProvider,
+                      messagingProvider: _messagingProvider,
+                      meetingProvider: _meetingProvider,
+                    ),
+                };
+
+          return Directionality(
+            textDirection: AppLanguage.directionFor(langCode),
+            child: child,
+          );
         },
       ),
     );
