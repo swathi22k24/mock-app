@@ -6,6 +6,7 @@ import '../../providers/attendance_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/homework_provider.dart';
 import '../../providers/notice_provider.dart';
+import '../../providers/remark_provider.dart';
 import '../../providers/student_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
@@ -14,6 +15,7 @@ import '../account/account_settings_screen.dart';
 import '../attendance/parent_attendance_screen.dart';
 import '../homework/parent_homework_screen.dart';
 import '../notices/notice_board_screen.dart';
+import '../remarks/progress_remarks_screen.dart';
 import '../students/student_list_screen.dart';
 
 class ParentDashboardScreen extends StatefulWidget {
@@ -24,6 +26,7 @@ class ParentDashboardScreen extends StatefulWidget {
     required this.homeworkProvider,
     required this.noticeProvider,
     required this.attendanceProvider,
+    required this.remarkProvider,
   });
 
   final AuthProvider authProvider;
@@ -31,6 +34,7 @@ class ParentDashboardScreen extends StatefulWidget {
   final HomeworkProvider homeworkProvider;
   final NoticeProvider noticeProvider;
   final AttendanceProvider attendanceProvider;
+  final RemarkProvider remarkProvider;
 
   @override
   State<ParentDashboardScreen> createState() => _ParentDashboardScreenState();
@@ -315,9 +319,35 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
               const SizedBox(height: AppSpacing.lg),
 
               // Progress Remarks
-              Text('Progress Remarks', style: textTheme.titleMedium),
-              const SizedBox(height: AppSpacing.sm),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Progress Remarks', style: textTheme.titleMedium),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ProgressRemarksScreen(
+                          currentUser: user,
+                          remarkProvider: widget.remarkProvider,
+                          studentProvider: widget.studentProvider,
+                        ),
+                      ),
+                    ),
+                    child: const Text('View all'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
               AppCard(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ProgressRemarksScreen(
+                      currentUser: user,
+                      remarkProvider: widget.remarkProvider,
+                      studentProvider: widget.studentProvider,
+                    ),
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

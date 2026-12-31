@@ -5,6 +5,7 @@ import '../../providers/attendance_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/homework_provider.dart';
 import '../../providers/notice_provider.dart';
+import '../../providers/remark_provider.dart';
 import '../../providers/student_provider.dart';
 import '../../providers/teacher_data_provider.dart';
 import '../../theme/app_theme.dart';
@@ -15,6 +16,7 @@ import '../account/account_settings_screen.dart';
 import '../attendance/teacher_attendance_screen.dart';
 import '../homework/homework_management_screen.dart';
 import '../notices/notice_board_screen.dart';
+import '../remarks/progress_remarks_screen.dart';
 import '../students/student_list_screen.dart';
 
 class TeacherDashboardScreen extends StatefulWidget {
@@ -25,6 +27,7 @@ class TeacherDashboardScreen extends StatefulWidget {
     required this.homeworkProvider,
     required this.noticeProvider,
     required this.attendanceProvider,
+    required this.remarkProvider,
   });
 
   final AuthProvider authProvider;
@@ -32,6 +35,7 @@ class TeacherDashboardScreen extends StatefulWidget {
   final HomeworkProvider homeworkProvider;
   final NoticeProvider noticeProvider;
   final AttendanceProvider attendanceProvider;
+  final RemarkProvider remarkProvider;
 
   @override
   State<TeacherDashboardScreen> createState() => _TeacherDashboardScreenState();
@@ -277,6 +281,20 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                         builder: (_) => TeacherAttendanceScreen(
                           actor: user,
                           attendanceProvider: widget.attendanceProvider,
+                          studentProvider: widget.studentProvider,
+                        ),
+                      ),
+                    ),
+                  ),
+                  AppButton(
+                    label: 'Progress Remarks',
+                    icon: Icons.rate_review_outlined,
+                    variant: AppButtonVariant.secondary,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ProgressRemarksScreen(
+                          currentUser: user,
+                          remarkProvider: widget.remarkProvider,
                           studentProvider: widget.studentProvider,
                         ),
                       ),
