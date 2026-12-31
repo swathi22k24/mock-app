@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/enums.dart';
+import '../../providers/attendance_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/homework_provider.dart';
 import '../../providers/notice_provider.dart';
@@ -11,6 +12,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/status_badge.dart';
 import '../account/account_settings_screen.dart';
+import '../attendance/teacher_attendance_screen.dart';
 import '../homework/homework_management_screen.dart';
 import '../notices/notice_board_screen.dart';
 import '../students/student_list_screen.dart';
@@ -22,12 +24,14 @@ class TeacherDashboardScreen extends StatefulWidget {
     required this.studentProvider,
     required this.homeworkProvider,
     required this.noticeProvider,
+    required this.attendanceProvider,
   });
 
   final AuthProvider authProvider;
   final StudentProvider studentProvider;
   final HomeworkProvider homeworkProvider;
   final NoticeProvider noticeProvider;
+  final AttendanceProvider attendanceProvider;
 
   @override
   State<TeacherDashboardScreen> createState() => _TeacherDashboardScreenState();
@@ -268,7 +272,15 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                     label: 'Mark Attendance',
                     icon: Icons.fact_check_outlined,
                     variant: AppButtonVariant.secondary,
-                    onPressed: _showMarkAttendanceDialog,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => TeacherAttendanceScreen(
+                          actor: user,
+                          attendanceProvider: widget.attendanceProvider,
+                          studentProvider: widget.studentProvider,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),

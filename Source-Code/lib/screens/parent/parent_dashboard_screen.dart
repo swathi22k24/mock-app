@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/enums.dart';
 import '../../models/student_model.dart';
+import '../../providers/attendance_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/homework_provider.dart';
 import '../../providers/notice_provider.dart';
@@ -10,6 +11,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/status_badge.dart';
 import '../account/account_settings_screen.dart';
+import '../attendance/parent_attendance_screen.dart';
 import '../homework/parent_homework_screen.dart';
 import '../notices/notice_board_screen.dart';
 import '../students/student_list_screen.dart';
@@ -21,12 +23,14 @@ class ParentDashboardScreen extends StatefulWidget {
     required this.studentProvider,
     required this.homeworkProvider,
     required this.noticeProvider,
+    required this.attendanceProvider,
   });
 
   final AuthProvider authProvider;
   final StudentProvider studentProvider;
   final HomeworkProvider homeworkProvider;
   final NoticeProvider noticeProvider;
+  final AttendanceProvider attendanceProvider;
 
   @override
   State<ParentDashboardScreen> createState() => _ParentDashboardScreenState();
@@ -177,6 +181,15 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
 
               // Attendance Summary
               AppCard(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ParentAttendanceScreen(
+                      parentUser: user,
+                      attendanceProvider: widget.attendanceProvider,
+                      studentProvider: widget.studentProvider,
+                    ),
+                  ),
+                ),
                 child: Row(
                   children: [
                     Icon(Icons.fact_check_outlined, color: colors.primary),
