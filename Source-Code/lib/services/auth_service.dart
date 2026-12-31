@@ -32,6 +32,7 @@ class _AccountRecord {
 /// Backend-level authentication, registration, and role-enforcement service.
 class AuthService {
   static const _kUserIdKey = 'cc_user_id';
+  static const _kLangKeyPrefix = 'cc_user_lang_';
 
   static final Map<String, _AccountRecord> _accounts = {
     'teacher@classconnect.edu': _AccountRecord(
@@ -69,7 +70,10 @@ class AuthService {
 
     for (final record in _accounts.values) {
       if (record.user.id == savedId) {
-        _currentUser = record.user;
+        final savedLang = prefs.getString('$_kLangKeyPrefix${record.user.id}');
+        _currentUser = savedLang != null
+            ? record.user.copyWith(preferredLanguage: savedLang)
+            : record.user;
         return _currentUser;
       }
     }
@@ -192,6 +196,8 @@ class AuthService {
     );
     _accounts[user.email]?.user = updated;
     _currentUser = updated;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('$_kLangKeyPrefix${user.id}', preferredLanguage);
     return updated;
   }
 

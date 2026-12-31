@@ -8,6 +8,7 @@ import '../../providers/student_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/status_badge.dart';
+import '../../widgets/translatable_text.dart';
 
 class ProgressRemarksScreen extends StatelessWidget {
   const ProgressRemarksScreen({
@@ -175,7 +176,11 @@ class ProgressRemarksScreen extends StatelessWidget {
                       style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(r.note, style: textTheme.bodyMedium),
+                    TranslatableText(
+                      text: r.note,
+                      targetLanguage: currentUser.preferredLanguage,
+                      style: textTheme.bodyMedium,
+                    ),
                     if (r.parentReply != null) ...[
                       const SizedBox(height: AppSpacing.sm),
                       Container(

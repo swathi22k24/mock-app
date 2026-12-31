@@ -6,6 +6,7 @@ import '../../providers/student_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/status_badge.dart';
+import '../../widgets/translatable_text.dart';
 
 class ParentHomeworkScreen extends StatelessWidget {
   const ParentHomeworkScreen({
@@ -114,7 +115,11 @@ class ParentHomeworkScreen extends StatelessWidget {
                     ),
                     if (hw.description.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      Text(hw.description, style: textTheme.bodyMedium),
+                      TranslatableText(
+                        text: hw.description,
+                        targetLanguage: parentUser.preferredLanguage,
+                        style: textTheme.bodyMedium,
+                      ),
                     ],
                     if (hw.attachments.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xs),

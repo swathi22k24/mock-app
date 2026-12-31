@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/enums.dart';
+import '../../core/languages.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_button.dart';
@@ -113,12 +114,14 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                         labelText: 'Preferred Language',
                         prefixIcon: Icon(Icons.translate_rounded),
                       ),
-                      items: const [
-                        DropdownMenuItem(value: 'en', child: Text('English')),
-                        DropdownMenuItem(value: 'hi', child: Text('Hindi')),
-                        DropdownMenuItem(value: 'ta', child: Text('Tamil')),
-                        DropdownMenuItem(value: 'es', child: Text('Spanish')),
-                      ],
+                      items: AppLanguage.supported
+                          .map(
+                            (lang) => DropdownMenuItem(
+                              value: lang.code,
+                              child: Text(lang.name),
+                            ),
+                          )
+                          .toList(),
                       onChanged: (val) {
                         if (val != null) setState(() => _language = val);
                       },
