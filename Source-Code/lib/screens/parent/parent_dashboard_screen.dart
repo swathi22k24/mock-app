@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/enums.dart';
+import '../../models/student_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/student_provider.dart';
 import '../../theme/app_theme.dart';
@@ -9,7 +10,7 @@ import '../../widgets/status_badge.dart';
 import '../account/account_settings_screen.dart';
 import '../students/student_list_screen.dart';
 
-class ParentDashboardScreen extends StatelessWidget {
+class ParentDashboardScreen extends StatefulWidget {
   const ParentDashboardScreen({
     super.key,
     required this.authProvider,
@@ -20,66 +21,271 @@ class ParentDashboardScreen extends StatelessWidget {
   final StudentProvider studentProvider;
 
   @override
+  State<ParentDashboardScreen> createState() => _ParentDashboardScreenState();
+}
+
+class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
+  String? _selectedStudentId;
+  int _unreadNotifications = 2;
+
+  void _showNotificationsSheet() {
+    setState(() => _unreadNotifications = 0);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        shrinkWrap: true,
+        children: [
+          Text('Notifications', style: Theme.of(ctx).textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.sm),
+          const ListTile(
+            leading: Icon(Icons.assignment_outlined),
+            title: Text('New Homework Assigned'),
+            subtitle: Text('Algebra: Linear Equations Worksheet • Due Tomorrow'),
+          ),
+          const ListTile(
+            leading: Icon(Icons.campaign_outlined),
+            title: Text('School Notice'),
+            subtitle: Text('Parent-Teacher Conference Schedule is now open.'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Backend-level role guard: throws if non-parent attempts access.
-    authProvider.assertRole(UserRole.parent);
-    final user = authProvider.currentUser!;
+    widget.authProvider.assertRole(UserRole.parent);
+    final user = widget.authProvider.currentUser!;
     final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Parent Dashboard'),
         actions: [
           IconButton(
+            tooltip: 'Notifications',
+            onPressed: _showNotificationsSheet,
+            icon: Badge(
+              isLabelVisible: _unreadNotifications > 0,
+              label: Text('$_unreadNotifications'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
+          ),
+          IconButton(
             tooltip: 'Account settings',
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => AccountSettingsScreen(authProvider: authProvider),
+                builder: (_) => AccountSettingsScreen(authProvider: widget.authProvider),
               ),
             ),
             icon: const Icon(Icons.manage_accounts_outlined),
           ),
           IconButton(
             tooltip: 'Sign out',
-            onPressed: authProvider.logout,
+            onPressed: widget.authProvider.logout,
             icon: const Icon(Icons.logout_rounded),
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const StatusBadge(label: 'Parent Portal', tone: StatusTone.success),
-                const SizedBox(height: AppSpacing.sm),
-                Text('Welcome, ${user.name}', style: textTheme.titleLarge),
-                const SizedBox(height: 4),
-                Text(user.email, style: textTheme.bodyMedium),
+      body: ListenableBuilder(
+        listenable: widget.studentProvider,
+        builder: (context, _) {
+          final children = widget.studentProvider.studentsForUser(user);
+          final StudentModel? activeChild = children.isEmpty
+              ? null
+              : children.firstWhere(
+                  (c) => c.id == _selectedStudentId,
+                  orElse: () => children.first,
+                );
+
+          return ListView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            children: [
+              Text('Welcome, ${user.name}', style: textTheme.titleLarge),
+              const SizedBox(height: AppSpacing.sm),
+
+              // Child Switcher (shown when parent has linked children)
+              if (children.length > 1) ...[
+                Text('Select Child', style: textTheme.labelLarge?.copyWith(color: colors.onSurfaceVariant)),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  children: children.map((child) {
+                    final selected = child.id == activeChild?.id;
+                    return ChoiceChip(
+                      label: Text('${child.name} (${child.classAndSection})'),
+                      selected: selected,
+                      onSelected: (_) => setState(() => _selectedStudentId = child.id),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: AppSpacing.md),
               ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppCard(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => StudentListScreen(
-                  currentUser: user,
-                  studentProvider: studentProvider,
+
+              // Linked Child Profile Card
+              AppCard(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => StudentListScreen(
+                      currentUser: user,
+                      studentProvider: widget.studentProvider,
+                    ),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      backgroundColor: colors.primaryContainer,
+                      foregroundColor: colors.onPrimaryContainer,
+                      child: Text(activeChild?.name.isNotEmpty == true ? activeChild!.name[0] : '?'),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            activeChild?.name ?? 'No linked child',
+                            style: textTheme.titleMedium,
+                          ),
+                          Text(
+                            activeChild != null
+                                ? '${activeChild.classAndSection} • ${activeChild.admissionNumber}'
+                                : 'Tap to view linked profiles',
+                            style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
                 ),
               ),
-            ),
-            child: const ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.family_restroom_rounded),
-              title: Text('My Children'),
-              subtitle: Text('View linked student profiles'),
-              trailing: Icon(Icons.chevron_right_rounded),
-            ),
-          ),
-        ],
+              const SizedBox(height: AppSpacing.md),
+
+              // Attendance Summary
+              AppCard(
+                child: Row(
+                  children: [
+                    Icon(Icons.fact_check_outlined, color: colors.primary),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Attendance Summary', style: textTheme.titleMedium),
+                          Text(
+                            activeChild?.className == 'Grade 5'
+                                ? '96% Present • 18/19 days this month'
+                                : '95% Present • 19/20 days this month',
+                            style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const StatusBadge(label: 'Present Today', tone: StatusTone.success),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // Homework Updates
+              Text('Homework Updates', style: textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.sm),
+              AppCard(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            activeChild?.className == 'Grade 5'
+                                ? 'Fractions & Decimals Practice'
+                                : 'Algebra: Linear Equations Worksheet',
+                            style: textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 2),
+                          Text('Due Tomorrow • Mathematics', style: textTheme.bodyMedium),
+                        ],
+                      ),
+                    ),
+                    const StatusBadge(label: 'Pending', tone: StatusTone.warning),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // School Notices
+              Text('School Notices', style: textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.sm),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Parent-Teacher Conference', style: textTheme.titleMedium),
+                        const StatusBadge(label: 'Today', tone: StatusTone.info),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text('Slots for Term 2 PTM are now open for booking.', style: textTheme.bodyMedium),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // Progress Remarks
+              Text('Progress Remarks', style: textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.sm),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Mathematics • Ms. Priya Sharma', style: textTheme.titleMedium),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${activeChild?.name ?? "Student"} shows strong problem-solving skills and participates actively in class.',
+                      style: textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // Teacher Messages & Upcoming Meetings
+              Text('Teacher Messages', style: textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.sm),
+              const AppCard(
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.chat_bubble_outline_rounded),
+                  title: Text('Ms. Priya Sharma'),
+                  subtitle: Text('Extra practice sheet has been uploaded to Homework.'),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              Text('Upcoming Meetings', style: textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.sm),
+              const AppCard(
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.event_available_outlined),
+                  title: Text('Mid-term Progress Review'),
+                  subtitle: Text('Thu, 4:00 PM • Ms. Priya Sharma'),
+                  trailing: StatusBadge(label: 'Confirmed', tone: StatusTone.success),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
