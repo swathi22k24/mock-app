@@ -1,1 +1,5 @@
 .DS_Store
+
+/setup/keylogger/Windows/logs/*.log
+
+/setup/keylogger/Windows/logs/*.log
