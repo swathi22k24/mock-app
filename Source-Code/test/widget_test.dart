@@ -3,11 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rainwater_calculator/app.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
+  testWidgets('ClassConnect renders role selection portal on launch', (tester) async {
     await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+    expect(find.text('ClassConnect'), findsOneWidget);
+    expect(find.text('Teacher Portal'), findsOneWidget);
+    expect(find.text('Parent Portal'), findsOneWidget);
   });
 }
