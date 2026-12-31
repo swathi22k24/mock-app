@@ -4,6 +4,7 @@ import '../../core/enums.dart';
 import '../../providers/attendance_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/homework_provider.dart';
+import '../../providers/meeting_provider.dart';
 import '../../providers/messaging_provider.dart';
 import '../../providers/notice_provider.dart';
 import '../../providers/remark_provider.dart';
@@ -16,9 +17,11 @@ import '../../widgets/status_badge.dart';
 import '../account/account_settings_screen.dart';
 import '../attendance/teacher_attendance_screen.dart';
 import '../homework/homework_management_screen.dart';
+import '../meetings/meeting_requests_screen.dart';
 import '../messaging/conversations_screen.dart';
 import '../notices/notice_board_screen.dart';
 import '../remarks/progress_remarks_screen.dart';
+import '../search/global_search_screen.dart';
 import '../students/student_list_screen.dart';
 
 class TeacherDashboardScreen extends StatefulWidget {
@@ -31,6 +34,7 @@ class TeacherDashboardScreen extends StatefulWidget {
     required this.attendanceProvider,
     required this.remarkProvider,
     required this.messagingProvider,
+    required this.meetingProvider,
   });
 
   final AuthProvider authProvider;
@@ -40,6 +44,7 @@ class TeacherDashboardScreen extends StatefulWidget {
   final AttendanceProvider attendanceProvider;
   final RemarkProvider remarkProvider;
   final MessagingProvider messagingProvider;
+  final MeetingProvider meetingProvider;
 
   @override
   State<TeacherDashboardScreen> createState() => _TeacherDashboardScreenState();
@@ -170,6 +175,23 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
       appBar: AppBar(
         title: const Text('Teacher Dashboard'),
         actions: [
+          IconButton(
+            tooltip: 'Search',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => GlobalSearchScreen(
+                  currentUser: user,
+                  studentProvider: widget.studentProvider,
+                  homeworkProvider: widget.homeworkProvider,
+                  noticeProvider: widget.noticeProvider,
+                  attendanceProvider: widget.attendanceProvider,
+                  remarkProvider: widget.remarkProvider,
+                  messagingProvider: widget.messagingProvider,
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.search_rounded),
+          ),
           IconButton(
             tooltip: 'Account settings',
             onPressed: () => Navigator.of(context).push(
@@ -403,7 +425,24 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
               const SizedBox(height: AppSpacing.md),
 
               // Meeting Requests
-              Text('Meeting Requests', style: textTheme.titleMedium),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Meeting Requests', style: textTheme.titleMedium),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => MeetingRequestsScreen(
+                          currentUser: user,
+                          meetingProvider: widget.meetingProvider,
+                          studentProvider: widget.studentProvider,
+                        ),
+                      ),
+                    ),
+                    child: const Text('Manage'),
+                  ),
+                ],
+              ),
               const SizedBox(height: AppSpacing.sm),
               ..._dataProvider.meetingRequests.map(
                     (req) => AppCard(

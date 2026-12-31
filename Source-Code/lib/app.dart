@@ -4,6 +4,7 @@ import 'core/enums.dart';
 import 'providers/attendance_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/homework_provider.dart';
+import 'providers/meeting_provider.dart';
 import 'providers/messaging_provider.dart';
 import 'providers/notice_provider.dart';
 import 'providers/remark_provider.dart';
@@ -28,6 +29,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
   final AttendanceProvider _attendanceProvider = AttendanceProvider();
   final RemarkProvider _remarkProvider = RemarkProvider();
   final MessagingProvider _messagingProvider = MessagingProvider();
+  final MeetingProvider _meetingProvider = MeetingProvider();
 
   @override
   void initState() {
@@ -38,6 +40,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
     _attendanceProvider.load();
     _remarkProvider.load();
     _messagingProvider.load();
+    _meetingProvider.load();
   }
 
   @override
@@ -70,6 +73,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
                 attendanceProvider: _attendanceProvider,
                 remarkProvider: _remarkProvider,
                 messagingProvider: _messagingProvider,
+                meetingProvider: _meetingProvider,
               ),
             UserRole.parent => ParentDashboardScreen(
                 authProvider: _authProvider,
@@ -79,6 +83,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
                 attendanceProvider: _attendanceProvider,
                 remarkProvider: _remarkProvider,
                 messagingProvider: _messagingProvider,
+                meetingProvider: _meetingProvider,
               ),
           };
         },

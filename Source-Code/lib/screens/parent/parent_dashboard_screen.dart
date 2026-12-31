@@ -5,6 +5,7 @@ import '../../models/student_model.dart';
 import '../../providers/attendance_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/homework_provider.dart';
+import '../../providers/meeting_provider.dart';
 import '../../providers/messaging_provider.dart';
 import '../../providers/notice_provider.dart';
 import '../../providers/remark_provider.dart';
@@ -15,9 +16,11 @@ import '../../widgets/status_badge.dart';
 import '../account/account_settings_screen.dart';
 import '../attendance/parent_attendance_screen.dart';
 import '../homework/parent_homework_screen.dart';
+import '../meetings/meeting_requests_screen.dart';
 import '../messaging/conversations_screen.dart';
 import '../notices/notice_board_screen.dart';
 import '../remarks/progress_remarks_screen.dart';
+import '../search/global_search_screen.dart';
 import '../students/student_list_screen.dart';
 
 class ParentDashboardScreen extends StatefulWidget {
@@ -30,6 +33,7 @@ class ParentDashboardScreen extends StatefulWidget {
     required this.attendanceProvider,
     required this.remarkProvider,
     required this.messagingProvider,
+    required this.meetingProvider,
   });
 
   final AuthProvider authProvider;
@@ -39,6 +43,7 @@ class ParentDashboardScreen extends StatefulWidget {
   final AttendanceProvider attendanceProvider;
   final RemarkProvider remarkProvider;
   final MessagingProvider messagingProvider;
+  final MeetingProvider meetingProvider;
 
   @override
   State<ParentDashboardScreen> createState() => _ParentDashboardScreenState();
@@ -86,6 +91,23 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
       appBar: AppBar(
         title: const Text('Parent Dashboard'),
         actions: [
+          IconButton(
+            tooltip: 'Search',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => GlobalSearchScreen(
+                  currentUser: user,
+                  studentProvider: widget.studentProvider,
+                  homeworkProvider: widget.homeworkProvider,
+                  noticeProvider: widget.noticeProvider,
+                  attendanceProvider: widget.attendanceProvider,
+                  remarkProvider: widget.remarkProvider,
+                  messagingProvider: widget.messagingProvider,
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.search_rounded),
+          ),
           IconButton(
             tooltip: 'Notifications',
             onPressed: _showNotificationsSheet,
@@ -403,10 +425,36 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
 
-              Text('Upcoming Meetings', style: textTheme.titleMedium),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Upcoming Meetings', style: textTheme.titleMedium),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => MeetingRequestsScreen(
+                          currentUser: user,
+                          meetingProvider: widget.meetingProvider,
+                          studentProvider: widget.studentProvider,
+                        ),
+                      ),
+                    ),
+                    child: const Text('Request / View'),
+                  ),
+                ],
+              ),
               const SizedBox(height: AppSpacing.sm),
-              const AppCard(
-                child: ListTile(
+              AppCard(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => MeetingRequestsScreen(
+                      currentUser: user,
+                      meetingProvider: widget.meetingProvider,
+                      studentProvider: widget.studentProvider,
+                    ),
+                  ),
+                ),
+                child: const ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.event_available_outlined),
                   title: Text('Mid-term Progress Review'),
