@@ -5,6 +5,7 @@ import '../../models/student_model.dart';
 import '../../providers/attendance_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/homework_provider.dart';
+import '../../providers/messaging_provider.dart';
 import '../../providers/notice_provider.dart';
 import '../../providers/remark_provider.dart';
 import '../../providers/student_provider.dart';
@@ -14,6 +15,7 @@ import '../../widgets/status_badge.dart';
 import '../account/account_settings_screen.dart';
 import '../attendance/parent_attendance_screen.dart';
 import '../homework/parent_homework_screen.dart';
+import '../messaging/conversations_screen.dart';
 import '../notices/notice_board_screen.dart';
 import '../remarks/progress_remarks_screen.dart';
 import '../students/student_list_screen.dart';
@@ -27,6 +29,7 @@ class ParentDashboardScreen extends StatefulWidget {
     required this.noticeProvider,
     required this.attendanceProvider,
     required this.remarkProvider,
+    required this.messagingProvider,
   });
 
   final AuthProvider authProvider;
@@ -35,6 +38,7 @@ class ParentDashboardScreen extends StatefulWidget {
   final NoticeProvider noticeProvider;
   final AttendanceProvider attendanceProvider;
   final RemarkProvider remarkProvider;
+  final MessagingProvider messagingProvider;
 
   @override
   State<ParentDashboardScreen> createState() => _ParentDashboardScreenState();
@@ -363,10 +367,34 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
               const SizedBox(height: AppSpacing.lg),
 
               // Teacher Messages & Upcoming Meetings
-              Text('Teacher Messages', style: textTheme.titleMedium),
-              const SizedBox(height: AppSpacing.sm),
-              const AppCard(
-                child: ListTile(
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Teacher Messages', style: textTheme.titleMedium),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ConversationsScreen(
+                          currentUser: user,
+                          messagingProvider: widget.messagingProvider,
+                        ),
+                      ),
+                    ),
+                    child: const Text('Open Inbox'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              AppCard(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ConversationsScreen(
+                      currentUser: user,
+                      messagingProvider: widget.messagingProvider,
+                    ),
+                  ),
+                ),
+                child: const ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.chat_bubble_outline_rounded),
                   title: Text('Ms. Priya Sharma'),

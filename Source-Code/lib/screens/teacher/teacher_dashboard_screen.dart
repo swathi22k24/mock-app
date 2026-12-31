@@ -4,6 +4,7 @@ import '../../core/enums.dart';
 import '../../providers/attendance_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/homework_provider.dart';
+import '../../providers/messaging_provider.dart';
 import '../../providers/notice_provider.dart';
 import '../../providers/remark_provider.dart';
 import '../../providers/student_provider.dart';
@@ -15,6 +16,7 @@ import '../../widgets/status_badge.dart';
 import '../account/account_settings_screen.dart';
 import '../attendance/teacher_attendance_screen.dart';
 import '../homework/homework_management_screen.dart';
+import '../messaging/conversations_screen.dart';
 import '../notices/notice_board_screen.dart';
 import '../remarks/progress_remarks_screen.dart';
 import '../students/student_list_screen.dart';
@@ -28,6 +30,7 @@ class TeacherDashboardScreen extends StatefulWidget {
     required this.noticeProvider,
     required this.attendanceProvider,
     required this.remarkProvider,
+    required this.messagingProvider,
   });
 
   final AuthProvider authProvider;
@@ -36,6 +39,7 @@ class TeacherDashboardScreen extends StatefulWidget {
   final NoticeProvider noticeProvider;
   final AttendanceProvider attendanceProvider;
   final RemarkProvider remarkProvider;
+  final MessagingProvider messagingProvider;
 
   @override
   State<TeacherDashboardScreen> createState() => _TeacherDashboardScreenState();
@@ -356,7 +360,23 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
               const SizedBox(height: AppSpacing.md),
 
               // Parent Messages
-              Text('Parent Messages', style: textTheme.titleMedium),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Parent Messages', style: textTheme.titleMedium),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ConversationsScreen(
+                          currentUser: user,
+                          messagingProvider: widget.messagingProvider,
+                        ),
+                      ),
+                    ),
+                    child: const Text('Open Inbox'),
+                  ),
+                ],
+              ),
               const SizedBox(height: AppSpacing.sm),
               ..._dataProvider.parentMessages.map(
                     (m) => Padding(
