@@ -58,6 +58,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
             UserRole.parent => ParentDashboardScreen(
                 authProvider: _authProvider,
                 studentProvider: _studentProvider,
+                homeworkProvider: _homeworkProvider,
               ),
           };
         },

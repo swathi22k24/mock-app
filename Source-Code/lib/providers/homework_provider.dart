@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/enums.dart';
 import '../models/homework_model.dart';
+import '../models/student_model.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
 
@@ -105,6 +106,53 @@ class HomeworkProvider extends ChangeNotifier {
   }) async {
     _requireTeacher(actor);
     _items.removeWhere((h) => h.id == id);
+    notifyListeners();
+    await _persist();
+  }
+
+  /// Returns published homework belonging to any of the parent's linked [children].
+  List<HomeworkModel> homeworkForChildren(List<StudentModel> children) {
+    final childIds = children.map((c) => c.id).toSet();
+    final childClasses = children.map((c) => c.classAndSection).toSet();
+    return List.unmodifiable(
+      _items.where((hw) {
+        if (!hw.isPublished) return false;
+        if (hw.selectedStudentIds.isNotEmpty) {
+          return hw.selectedStudentIds.any(childIds.contains);
+        }
+        return childClasses.contains(hw.className);
+      }),
+    );
+  }
+
+  Future<void> acknowledgeHomework({
+    required String homeworkId,
+    required String parentId,
+  }) async {
+    final idx = _items.indexWhere((h) => h.id == homeworkId);
+    if (idx == -1) return;
+    final current = _items[idx];
+    if (current.acknowledgedByParentIds.contains(parentId)) return;
+    _items[idx] = current.copyWith(
+      acknowledgedByParentIds: [...current.acknowledgedByParentIds, parentId],
+    );
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> askQuestion({
+    required String homeworkId,
+    required String parentName,
+    required String question,
+  }) async {
+    final trimmed = question.trim();
+    if (trimmed.isEmpty) return;
+    final idx = _items.indexWhere((h) => h.id == homeworkId);
+    if (idx == -1) return;
+    final current = _items[idx];
+    _items[idx] = current.copyWith(
+      parentQuestions: [...current.parentQuestions, '$parentName: $trimmed'],
+    );
     notifyListeners();
     await _persist();
   }

@@ -10,6 +10,9 @@ class HomeworkModel {
     required this.dueDate,
     this.attachments = const [],
     this.isPublished = true,
+    this.teacherName = 'Ms. Priya Sharma',
+    this.acknowledgedByParentIds = const [],
+    this.parentQuestions = const [],
   });
 
   final String id;
@@ -22,6 +25,9 @@ class HomeworkModel {
   final DateTime dueDate;
   final List<String> attachments;
   final bool isPublished;
+  final String teacherName;
+  final List<String> acknowledgedByParentIds;
+  final List<String> parentQuestions;
 
   HomeworkModel copyWith({
     String? subject,
@@ -33,6 +39,9 @@ class HomeworkModel {
     DateTime? dueDate,
     List<String>? attachments,
     bool? isPublished,
+    String? teacherName,
+    List<String>? acknowledgedByParentIds,
+    List<String>? parentQuestions,
   }) {
     return HomeworkModel(
       id: id,
@@ -45,6 +54,9 @@ class HomeworkModel {
       dueDate: dueDate ?? this.dueDate,
       attachments: attachments ?? this.attachments,
       isPublished: isPublished ?? this.isPublished,
+      teacherName: teacherName ?? this.teacherName,
+      acknowledgedByParentIds: acknowledgedByParentIds ?? this.acknowledgedByParentIds,
+      parentQuestions: parentQuestions ?? this.parentQuestions,
     );
   }
 
@@ -59,6 +71,9 @@ class HomeworkModel {
         'dueDate': dueDate.toIso8601String(),
         'attachments': attachments,
         'isPublished': isPublished,
+        'teacherName': teacherName,
+        'acknowledgedByParentIds': acknowledgedByParentIds,
+        'parentQuestions': parentQuestions,
       };
 
   factory HomeworkModel.fromJson(Map<String, dynamic> json) => HomeworkModel(
@@ -72,5 +87,9 @@ class HomeworkModel {
         dueDate: DateTime.parse(json['dueDate'] as String),
         attachments: List<String>.from(json['attachments'] as List? ?? const []),
         isPublished: json['isPublished'] as bool? ?? true,
+        teacherName: json['teacherName'] as String? ?? 'Ms. Priya Sharma',
+        acknowledgedByParentIds:
+            List<String>.from(json['acknowledgedByParentIds'] as List? ?? const []),
+        parentQuestions: List<String>.from(json['parentQuestions'] as List? ?? const []),
       );
 }

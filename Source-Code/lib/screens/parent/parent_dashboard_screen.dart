@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/enums.dart';
 import '../../models/student_model.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/homework_provider.dart';
 import '../../providers/student_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/status_badge.dart';
 import '../account/account_settings_screen.dart';
+import '../homework/parent_homework_screen.dart';
 import '../students/student_list_screen.dart';
 
 class ParentDashboardScreen extends StatefulWidget {
@@ -15,10 +17,12 @@ class ParentDashboardScreen extends StatefulWidget {
     super.key,
     required this.authProvider,
     required this.studentProvider,
+    required this.homeworkProvider,
   });
 
   final AuthProvider authProvider;
   final StudentProvider studentProvider;
+  final HomeworkProvider homeworkProvider;
 
   @override
   State<ParentDashboardScreen> createState() => _ParentDashboardScreenState();
@@ -194,9 +198,35 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
               const SizedBox(height: AppSpacing.lg),
 
               // Homework Updates
-              Text('Homework Updates', style: textTheme.titleMedium),
-              const SizedBox(height: AppSpacing.sm),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Homework Updates', style: textTheme.titleMedium),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ParentHomeworkScreen(
+                          parentUser: user,
+                          homeworkProvider: widget.homeworkProvider,
+                          studentProvider: widget.studentProvider,
+                        ),
+                      ),
+                    ),
+                    child: const Text('View all'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
               AppCard(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ParentHomeworkScreen(
+                      parentUser: user,
+                      homeworkProvider: widget.homeworkProvider,
+                      studentProvider: widget.studentProvider,
+                    ),
+                  ),
+                ),
                 child: Row(
                   children: [
                     Expanded(
