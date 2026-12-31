@@ -5,6 +5,7 @@ import '../../models/user_model.dart';
 import '../../providers/student_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/state_views.dart';
 import '../../widgets/status_badge.dart';
 import 'student_detail_screen.dart';
 import 'student_form_screen.dart';
@@ -48,14 +49,11 @@ class StudentListScreen extends StatelessWidget {
         builder: (context, _) {
           final students = studentProvider.studentsForUser(currentUser);
           if (students.isEmpty) {
-            return Center(
-              child: Text(
-                isTeacher
-                    ? 'No student profiles yet. Tap Add Student to create one.'
-                    : 'No children linked to your parent account.',
-                textAlign: TextAlign.center,
-                style: textTheme.bodyLarge?.copyWith(color: colors.onSurfaceVariant),
-              ),
+            return AppEmptyView(
+              icon: Icons.groups_outlined,
+              message: isTeacher
+                  ? 'No student profiles yet. Tap Add Student to create one.'
+                  : 'No children linked to your parent account.',
             );
           }
 

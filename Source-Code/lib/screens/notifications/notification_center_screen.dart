@@ -5,6 +5,7 @@ import '../../models/user_model.dart';
 import '../../providers/notification_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/state_views.dart';
 import '../../widgets/status_badge.dart';
 
 class NotificationCenterScreen extends StatelessWidget {
@@ -71,7 +72,10 @@ class NotificationCenterScreen extends StatelessWidget {
         builder: (context, _) {
           final items = notificationProvider.notificationsForUser(currentUser);
           if (items.isEmpty) {
-            return const Center(child: Text('No notifications.'));
+            return const AppEmptyView(
+              message: 'No notifications yet.',
+              icon: Icons.notifications_none_rounded,
+            );
           }
 
           return ListView.separated(
