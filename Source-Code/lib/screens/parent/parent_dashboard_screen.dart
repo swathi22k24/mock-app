@@ -2,15 +2,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/enums.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/student_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/status_badge.dart';
 import '../account/account_settings_screen.dart';
+import '../students/student_list_screen.dart';
 
 class ParentDashboardScreen extends StatelessWidget {
-  const ParentDashboardScreen({super.key, required this.authProvider});
+  const ParentDashboardScreen({
+    super.key,
+    required this.authProvider,
+    required this.studentProvider,
+  });
 
   final AuthProvider authProvider;
+  final StudentProvider studentProvider;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +59,24 @@ class ParentDashboardScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(user.email, style: textTheme.bodyMedium),
               ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppCard(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => StudentListScreen(
+                  currentUser: user,
+                  studentProvider: studentProvider,
+                ),
+              ),
+            ),
+            child: const ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.family_restroom_rounded),
+              title: Text('My Children'),
+              subtitle: Text('View linked student profiles'),
+              trailing: Icon(Icons.chevron_right_rounded),
             ),
           ),
         ],

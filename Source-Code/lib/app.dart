@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/enums.dart';
 import 'providers/auth_provider.dart';
+import 'providers/student_provider.dart';
 import 'screens/auth/role_selection_screen.dart';
 import 'screens/parent/parent_dashboard_screen.dart';
 import 'screens/teacher/teacher_dashboard_screen.dart';
@@ -16,6 +17,7 @@ class RainWaterApp extends StatefulWidget {
 
 class _RainWaterAppState extends State<RainWaterApp> {
   final AuthProvider _authProvider = AuthProvider();
+  final StudentProvider _studentProvider = StudentProvider();
 
   @override
   void initState() {
@@ -45,8 +47,14 @@ class _RainWaterAppState extends State<RainWaterApp> {
             return RoleSelectionScreen(authProvider: _authProvider);
           }
           return switch (user.role) {
-            UserRole.teacher => TeacherDashboardScreen(authProvider: _authProvider),
-            UserRole.parent => ParentDashboardScreen(authProvider: _authProvider),
+            UserRole.teacher => TeacherDashboardScreen(
+                authProvider: _authProvider,
+                studentProvider: _studentProvider,
+              ),
+            UserRole.parent => ParentDashboardScreen(
+                authProvider: _authProvider,
+                studentProvider: _studentProvider,
+              ),
           };
         },
       ),
