@@ -1,0 +1,51 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/enums.dart';
+import '../../providers/auth_provider.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/status_badge.dart';
+
+class ParentDashboardScreen extends StatelessWidget {
+  const ParentDashboardScreen({super.key, required this.authProvider});
+
+  final AuthProvider authProvider;
+
+  @override
+  Widget build(BuildContext context) {
+    // Backend-level role guard: throws if non-parent attempts access.
+    authProvider.assertRole(UserRole.parent);
+    final user = authProvider.currentUser!;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Parent Dashboard'),
+        actions: [
+          IconButton(
+            tooltip: 'Sign out',
+            onPressed: authProvider.logout,
+            icon: const Icon(Icons.logout_rounded),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        children: [
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const StatusBadge(label: 'Parent Portal', tone: StatusTone.success),
+                const SizedBox(height: AppSpacing.sm),
+                Text('Welcome, ${user.name}', style: textTheme.titleLarge),
+                const SizedBox(height: 4),
+                Text(user.email, style: textTheme.bodyMedium),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
