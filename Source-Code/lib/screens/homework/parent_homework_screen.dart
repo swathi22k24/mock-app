@@ -5,6 +5,7 @@ import '../../providers/homework_provider.dart';
 import '../../providers/student_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/attachment_list_widget.dart';
 import '../../widgets/status_badge.dart';
 import '../../widgets/translatable_text.dart';
 
@@ -123,9 +124,9 @@ class ParentHomeworkScreen extends StatelessWidget {
                     ],
                     if (hw.attachments.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        'Attachments: ${hw.attachments.join(', ')}',
-                        style: textTheme.bodySmall?.copyWith(color: colors.primary),
+                      AttachmentListWidget(
+                        attachments: hw.attachments,
+                        currentUser: parentUser,
                       ),
                     ],
                     if (hw.parentQuestions.isNotEmpty) ...[

@@ -4,6 +4,7 @@ import '../../models/homework_model.dart';
 import '../../models/user_model.dart';
 import '../../providers/homework_provider.dart';
 import '../../providers/student_provider.dart';
+import '../../services/attachment_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
@@ -87,12 +88,20 @@ class _HomeworkFormScreenState extends State<HomeworkFormScreen> {
   }
 
   void _addAttachment() {
-    final name = _attachmentCtrl.text.trim();
-    if (name.isEmpty) return;
-    setState(() {
-      _attachments.add(name);
-      _attachmentCtrl.clear();
-    });
+    try {
+      final validated = AttachmentService.instance.validateAndPrepareUpload(
+        actor: widget.actor,
+        fileName: _attachmentCtrl.text,
+      );
+      setState(() {
+        _attachments.add(validated);
+        _attachmentCtrl.clear();
+      });
+    } on Exception catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
   }
 
   Future<void> _save() async {

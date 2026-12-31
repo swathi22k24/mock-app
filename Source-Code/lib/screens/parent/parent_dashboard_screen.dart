@@ -16,6 +16,7 @@ import '../../widgets/app_card.dart';
 import '../../widgets/status_badge.dart';
 import '../account/account_settings_screen.dart';
 import '../attendance/parent_attendance_screen.dart';
+import '../calendar/school_calendar_screen.dart';
 import '../homework/parent_homework_screen.dart';
 import '../meetings/meeting_requests_screen.dart';
 import '../messaging/conversations_screen.dart';
@@ -111,6 +112,21 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
               ),
             ),
             icon: const Icon(Icons.search_rounded),
+          ),
+          IconButton(
+            tooltip: 'School Calendar',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SchoolCalendarScreen(
+                  currentUser: user,
+                  studentProvider: widget.studentProvider,
+                  homeworkProvider: widget.homeworkProvider,
+                  noticeProvider: widget.noticeProvider,
+                  meetingProvider: widget.meetingProvider,
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.calendar_month_outlined),
           ),
           ListenableBuilder(
             listenable: widget.notificationProvider,
