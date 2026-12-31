@@ -5,6 +5,7 @@ import '../../providers/auth_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/status_badge.dart';
+import '../account/account_settings_screen.dart';
 
 class TeacherDashboardScreen extends StatelessWidget {
   const TeacherDashboardScreen({super.key, required this.authProvider});
@@ -22,6 +23,15 @@ class TeacherDashboardScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Teacher Dashboard'),
         actions: [
+          IconButton(
+            tooltip: 'Account settings',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AccountSettingsScreen(authProvider: authProvider),
+              ),
+            ),
+            icon: const Icon(Icons.manage_accounts_outlined),
+          ),
           IconButton(
             tooltip: 'Sign out',
             onPressed: authProvider.logout,

@@ -5,6 +5,8 @@ import '../../providers/auth_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
+import 'forgot_password_screen.dart';
+import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
@@ -151,7 +153,38 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            widget.authProvider.clearError();
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ForgotPasswordScreen(authProvider: widget.authProvider),
+                              ),
+                            );
+                          },
+                          child: const Text('Forgot password?'),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            widget.authProvider.clearError();
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => RegisterScreen(
+                                  authProvider: widget.authProvider,
+                                  role: widget.role,
+                                ),
+                              ),
+                            );
+                          },
+                          child: const Text('Create account'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       'Demo: $demoEmail / $demoPass',
                       textAlign: TextAlign.center,
