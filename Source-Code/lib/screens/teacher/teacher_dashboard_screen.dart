@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/enums.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/homework_provider.dart';
 import '../../providers/student_provider.dart';
 import '../../providers/teacher_data_provider.dart';
 import '../../theme/app_theme.dart';
@@ -9,6 +10,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/status_badge.dart';
 import '../account/account_settings_screen.dart';
+import '../homework/homework_management_screen.dart';
 import '../students/student_list_screen.dart';
 
 class TeacherDashboardScreen extends StatefulWidget {
@@ -16,10 +18,12 @@ class TeacherDashboardScreen extends StatefulWidget {
     super.key,
     required this.authProvider,
     required this.studentProvider,
+    required this.homeworkProvider,
   });
 
   final AuthProvider authProvider;
   final StudentProvider studentProvider;
+  final HomeworkProvider homeworkProvider;
 
   @override
   State<TeacherDashboardScreen> createState() => _TeacherDashboardScreenState();
@@ -230,9 +234,17 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                 runSpacing: AppSpacing.sm,
                 children: [
                   AppButton(
-                    label: 'Create Homework',
+                    label: 'Manage Homework',
                     icon: Icons.add_task_rounded,
-                    onPressed: _showCreateHomeworkDialog,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => HomeworkManagementScreen(
+                          actor: user,
+                          homeworkProvider: widget.homeworkProvider,
+                          studentProvider: widget.studentProvider,
+                        ),
+                      ),
+                    ),
                   ),
                   AppButton(
                     label: 'Publish Notice',
